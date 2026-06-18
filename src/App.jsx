@@ -1,3 +1,4 @@
+// src/App.js
 import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { CartProvider } from "./hooks/useCart";
@@ -18,11 +19,13 @@ import AccountPage from "./pages/AccountPage";
 import CategoryPage from "./pages/CategoryPage";
 import TermsPage from "./pages/TermsPage";
 import Collection from "./pages/Collection";
-import TrendingPage from './pages/TrendingPage';
+import LatestPage from "./pages/LatestPage";
+import TrendingPage from "./pages/TrendingPage";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+import InquiryForm from "./pages/InquiryForm"; // ✅ import full-page form
 
 function App() {
   return (
@@ -37,8 +40,10 @@ function App() {
             <Route path="/collection/:category" element={<CategoryPage />} />
             <Route path="/trending" element={<TrendingPage />} />
             <Route path="/product/:id" element={<ProductPage />} />
+            <Route path="/enquiry" element={<InquiryForm />} />
             <Route path="/cart" element={<CartPage />} />
             <Route path="/collection" element={<Collection />} />
+            <Route path="/latest" element={<LatestPage />} />
             <Route path="/about-us" element={<AboutPage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />

@@ -1,0 +1,513 @@
+// src/pages/InquiryForm.jsx
+import React, { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import {
+  Send,
+  Crown,
+  Sparkles,
+  Mail,
+  Phone,
+  User,
+  MessageCircle,
+  Calendar,
+  Gem,
+  Clock,
+  CheckCircle,
+  Shield,
+  Star,
+  ArrowRight,
+  Heart,
+  ChevronRight,
+  MapPin,
+} from "lucide-react";
+import toast from "react-hot-toast";
+import { apiService } from "../services/api";
+
+const PageTitle = ({ title, description }) => {
+  useEffect(() => {
+    document.title = title || "JewelReact - Enquiry";
+    const metaDescription = document.querySelector('meta[name="description"]');
+    if (metaDescription && description) {
+      metaDescription.setAttribute("content", description);
+    }
+  }, [title, description]);
+
+  return null;
+};
+
+const InquiryForm = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const productFromState = location.state?.product;
+
+  const [formData, setFormData] = useState({
+    name: "",
+    mobile: "",
+    email: "",
+    address: "",
+    message: "",
+    product_id: productFromState?.id || "",
+  });
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [focusedField, setFocusedField] = useState(null);
+
+  // Pre-fill form when product is passed
+  useEffect(() => {
+    if (productFromState) {
+      setFormData((prev) => ({
+        ...prev,
+        product_id: productFromState.id,
+        message:
+          prev.message ||
+          `I am interested in "${productFromState.name}" (ID: ${productFromState.id}). Please provide more details.`,
+      }));
+    }
+  }, [productFromState]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    try {
+      const response = await apiService.submitEnquiry(formData);
+      console.log("Enquiry response:", response);
+
+      toast.success(
+        "Enquiry submitted successfully! Our team will contact you soon.",
+        {
+          icon: "✨",
+          duration: 5000,
+          style: {
+            background: "#FFFFFF",
+            color: "#b8860b",
+            border: "1px solid #b8860b",
+          },
+        }
+      );
+
+      setIsSubmitted(true);
+      setTimeout(() => {
+        setIsSubmitted(false);
+        setFormData({
+          name: "",
+          mobile: "",
+          email: "",
+          address: "",
+          message: "",
+          product_id: "",
+        });
+        navigate("/");
+      }, 3000);
+    } catch (error) {
+      console.error("Error submitting enquiry:", error);
+      toast.error("Failed to submit enquiry. Please try again.", {
+        icon: "❌",
+        duration: 4000,
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (isSubmitted) {
+    return (
+      <>
+        <PageTitle
+          title="Enquiry Submitted | JewelReact"
+          description="Your enquiry has been submitted successfully."
+        />
+        <div className="min-h-[60vh] flex items-center justify-center bg-gradient-to-br from-amber-50 via-white to-amber-50">
+          <div className="container mx-auto px-4 py-20">
+            <div className="max-w-2xl mx-auto text-center animate-fade-in-up">
+              <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl p-12 border border-amber-100">
+                <div className="relative">
+                  <div className="absolute inset-0 bg-gradient-to-r from-amber-500/10 to-amber-500/10 rounded-full blur-3xl"></div>
+                  <div className="relative w-24 h-24 bg-gradient-to-r from-amber-100 to-amber-200 rounded-full flex items-center justify-center mx-auto mb-6 animate-scale-up">
+                    <CheckCircle className="w-12 h-12 text-amber-600" />
+                  </div>
+                </div>
+                <h1 className="font-serif text-3xl md:text-4xl font-bold text-primary mb-4">
+                  Enquiry <span className="text-amber-600">Submitted!</span>
+                </h1>
+                <p className="text-gray-500 mb-6 leading-relaxed">
+                  Thank you for your interest in JewelReact. Our team will review your enquiry
+                  and get back to you within 24 hours.
+                </p>
+                <div className="flex items-center justify-center gap-2 text-sm text-amber-600">
+                  <Sparkles className="w-4 h-4" />
+                  <span>A confirmation email has been sent to your inbox</span>
+                  <Sparkles className="w-4 h-4" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <PageTitle
+        title="Enquiry | JewelReact - Custom Jewelry Consultation"
+        description="Request a consultation for custom jewelry design, private appointments, or general enquiries."
+      />
+
+      <div className="min-h-screen bg-gradient-to-br from-amber-50 via-white to-amber-50 py-16">
+        <div className="container mx-auto px-4 md:px-8 lg:px-16">
+          {/* Animated Background Elements */}
+          <div className="fixed inset-0 overflow-hidden pointer-events-none">
+            <div className="absolute top-20 left-10 w-72 h-72 bg-amber-500/5 rounded-full blur-3xl animate-pulse-slow"></div>
+            <div className="absolute bottom-20 right-10 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl animate-pulse-slow delay-1000"></div>
+          </div>
+
+          {/* Header Section */}
+          <div className="text-center max-w-3xl mx-auto mb-16 relative">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-100/50 border border-amber-200 mb-6 animate-scale-in">
+              <Gem className="w-4 h-4 text-amber-600" />
+              <span className="text-amber-700 text-sm font-medium">JewelReact Enquiry</span>
+              <Sparkles className="w-4 h-4 text-amber-600" />
+            </div>
+
+            <h1 className="font-serif text-4xl md:text-6xl font-bold text-primary mb-4 animate-fade-in-up">
+              Enquiry
+            </h1>
+
+            <div className="w-24 h-px bg-gradient-to-r from-transparent via-amber-500 to-transparent mx-auto mb-6 animate-scale-up"></div>
+
+            <p className="text-gray-500 text-lg animate-fade-in-up animation-delay-200">
+              Share your vision with us. Whether it's a custom masterpiece, private viewing,
+              or general enquiry — our team is at your service.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Form Section */}
+            <div className="lg:col-span-2">
+              <form onSubmit={handleSubmit} className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl p-6 md:p-8 border border-amber-100 animate-fade-in-up animation-delay-400">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Name */}
+                  <div className="group">
+                    <label className="block text-sm font-medium text-gray-700 mb-2 transition-all group-hover:text-amber-600">
+                      <User className="w-4 h-4 inline mr-1" />
+                      Full Name *
+                    </label>
+                    <input
+                      type="text"
+                      name="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      onFocus={() => setFocusedField("name")}
+                      onBlur={() => setFocusedField(null)}
+                      required
+                      className={`w-full bg-white border rounded-lg px-4 py-3 text-gray-800 transition-all outline-none ${
+                        focusedField === "name"
+                          ? "border-amber-400 ring-2 ring-amber-100"
+                          : "border-gray-200 hover:border-amber-300"
+                      }`}
+                      placeholder="Your full name"
+                    />
+                  </div>
+
+                  {/* Email */}
+                  <div className="group">
+                    <label className="block text-sm font-medium text-gray-700 mb-2 transition-all group-hover:text-amber-600">
+                      <Mail className="w-4 h-4 inline mr-1" />
+                      Email Address *
+                    </label>
+                    <input
+                      type="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      onFocus={() => setFocusedField("email")}
+                      onBlur={() => setFocusedField(null)}
+                      required
+                      className={`w-full bg-white border rounded-lg px-4 py-3 text-gray-800 transition-all outline-none ${
+                        focusedField === "email"
+                          ? "border-amber-400 ring-2 ring-amber-100"
+                          : "border-gray-200 hover:border-amber-300"
+                      }`}
+                      placeholder="your@email.com"
+                    />
+                  </div>
+
+                  {/* Mobile */}
+                  <div className="group">
+                    <label className="block text-sm font-medium text-gray-700 mb-2 transition-all group-hover:text-amber-600">
+                      <Phone className="w-4 h-4 inline mr-1" />
+                      Mobile Number *
+                    </label>
+                    <input
+                      type="tel"
+                      name="mobile"
+                      value={formData.mobile}
+                      onChange={handleChange}
+                      onFocus={() => setFocusedField("mobile")}
+                      onBlur={() => setFocusedField(null)}
+                      required
+                      className={`w-full bg-white border rounded-lg px-4 py-3 text-gray-800 transition-all outline-none ${
+                        focusedField === "mobile"
+                          ? "border-amber-400 ring-2 ring-amber-100"
+                          : "border-gray-200 hover:border-amber-300"
+                      }`}
+                      placeholder="9876543210"
+                    />
+                  </div>
+
+                  {/* Address */}
+                  <div className="group">
+                    <label className="block text-sm font-medium text-gray-700 mb-2 transition-all group-hover:text-amber-600">
+                      <MapPin className="w-4 h-4 inline mr-1" />
+                      Address *
+                    </label>
+                    <input
+                      type="text"
+                      name="address"
+                      value={formData.address}
+                      onChange={handleChange}
+                      onFocus={() => setFocusedField("address")}
+                      onBlur={() => setFocusedField(null)}
+                      required
+                      className={`w-full bg-white border rounded-lg px-4 py-3 text-gray-800 transition-all outline-none ${
+                        focusedField === "address"
+                          ? "border-amber-400 ring-2 ring-amber-100"
+                          : "border-gray-200 hover:border-amber-300"
+                      }`}
+                      placeholder="123, Park Street, Mumbai - 400001"
+                    />
+                  </div>
+
+                  {/* Product – visible name, hidden ID */}
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <Gem className="w-4 h-4 inline mr-1" />
+                      Product
+                    </label>
+                    {productFromState ? (
+                      <div className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-800">
+                        <span className="font-medium">{productFromState.name}</span>
+                        <span className="text-sm text-gray-400 ml-2">(ID: {productFromState.id})</span>
+                      </div>
+                    ) : (
+                      <input
+                        type="text"
+                        name="product_name"
+                        placeholder="Enter product name (optional)"
+                        className="w-full bg-white border border-gray-200 rounded-lg px-4 py-3 text-gray-800 focus:border-amber-400 focus:ring-2 focus:ring-amber-100 outline-none transition-all hover:border-amber-300"
+                      />
+                    )}
+                    <input type="hidden" name="product_id" value={formData.product_id} />
+                  </div>
+
+                  {/* Message */}
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <MessageCircle className="w-4 h-4 inline mr-1" />
+                      Your Message / Requirements *
+                    </label>
+                    <textarea
+                      name="message"
+                      value={formData.message}
+                      onChange={handleChange}
+                      required
+                      rows="5"
+                      className="w-full bg-white border border-gray-200 rounded-lg px-4 py-3 text-gray-800 focus:border-amber-400 focus:ring-2 focus:ring-amber-100 outline-none transition-all resize-none hover:border-amber-300"
+                      placeholder="Describe your vision, requirements, or any specific questions..."
+                    />
+                  </div>
+                </div>
+
+                {/* Submit Button */}
+                <div className="mt-8">
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="group relative w-full bg-gradient-to-r from-amber-600 to-amber-700 text-white font-semibold tracking-wide py-4 px-8 rounded-full transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-amber-200 disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin inline-block mr-2"></div>
+                        Submitting...
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-5 h-5 inline mr-2 transition-transform group-hover:translate-x-1" />
+                        Submit Enquiry
+                        <ArrowRight className="w-5 h-5 inline ml-2 transition-transform group-hover:translate-x-1" />
+                      </>
+                    )}
+                    <span className="absolute inset-0 -translate-x-full transform bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-500 group-hover:translate-x-full"></span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            {/* Sidebar - Concierge */}
+            <div className="lg:col-span-1">
+              <div className="sticky top-24 space-y-6">
+                <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl p-6 border border-amber-100 animate-fade-in-up animation-delay-600">
+                  <div className="text-center">
+                    <div className="inline-flex p-3 bg-amber-100 rounded-full mb-4">
+                      <Crown className="w-8 h-8 text-amber-600" />
+                    </div>
+                    <h3 className="font-serif text-xl font-bold text-primary mb-2">
+                      Jewel<span className="text-amber-600">Concierge</span>
+                    </h3>
+                    <div className="w-12 h-px bg-gradient-to-r from-transparent via-amber-500 to-transparent mx-auto mb-6"></div>
+                  </div>
+
+                  <div className="space-y-5">
+                    <div className="flex items-start gap-3 p-3 rounded-lg hover:bg-amber-50 transition-all group">
+                      <Phone className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+                      <div>
+                        <p className="text-xs text-gray-500">CALL US</p>
+                        <p className="text-amber-700 font-medium">+91 98765 43210</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3 p-3 rounded-lg hover:bg-amber-50 transition-all group">
+                      <Mail className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+                      <div>
+                        <p className="text-xs text-gray-500">EMAIL US</p>
+                        <p className="text-amber-700 font-medium">info@jewelreact.com</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3 p-3 rounded-lg hover:bg-amber-50 transition-all group">
+                      <Clock className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+                      <div>
+                        <p className="text-xs text-gray-500">BUSINESS HOURS</p>
+                        <p className="text-gray-700 text-sm">Mon-Sat: 10 AM - 7 PM</p>
+                        <p className="text-gray-500 text-sm">Sunday: By Appointment</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl p-6 border border-amber-100">
+                  <h4 className="font-serif text-md font-bold text-primary mb-4 text-center">What Happens Next?</h4>
+                  <div className="space-y-4">
+                    {[
+                      { step: 1, text: "Our team reviews your enquiry", icon: <Shield className="w-4 h-4" /> },
+                      { step: 2, text: "We contact you within 24 hours", icon: <Phone className="w-4 h-4" /> },
+                      { step: 3, text: "Schedule private consultation", icon: <Calendar className="w-4 h-4" /> },
+                      { step: 4, text: "Begin your luxury journey", icon: <Crown className="w-4 h-4" /> },
+                    ].map((item, idx) => (
+                      <div key={idx} className="flex items-center gap-3 group cursor-pointer">
+                        <div className="relative">
+                          <div className="w-8 h-8 rounded-full bg-gradient-to-r from-amber-100 to-amber-200 border border-amber-200 flex items-center justify-center text-sm text-amber-700 font-bold group-hover:scale-110 transition-transform">
+                            {item.step}
+                          </div>
+                          {idx < 3 && (
+                            <div className="absolute left-1/2 -translate-x-1/2 top-full w-px h-3 bg-gradient-to-b from-amber-300 to-transparent"></div>
+                          )}
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-sm text-gray-600 group-hover:text-amber-700 transition-colors">
+                            {item.text}
+                          </p>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-amber-600 group-hover:translate-x-1 transition-all" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl p-6 text-center border border-amber-100">
+                  <div className="flex justify-center gap-1 mb-3">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
+                    ))}
+                  </div>
+                  <p className="text-sm text-gray-500">Trusted by 50,000+ customers</p>
+                  <Heart className="w-8 h-8 text-amber-200 mx-auto mt-3" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <style>{`
+        @keyframes fadeInUp {
+          from {
+            opacity: 0;
+            transform: translateY(30px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        @keyframes scaleIn {
+          from {
+            opacity: 0;
+            transform: scale(0.9);
+          }
+          to {
+            opacity: 1;
+            transform: scale(1);
+          }
+        }
+
+        @keyframes pulseSlow {
+          0%, 100% {
+            opacity: 0.3;
+            transform: scale(1);
+          }
+          50% {
+            opacity: 0.6;
+            transform: scale(1.1);
+          }
+        }
+
+        .animate-fade-in-up {
+          animation: fadeInUp 0.6s ease-out forwards;
+          opacity: 0;
+        }
+
+        .animate-scale-in {
+          animation: scaleIn 0.5s ease-out forwards;
+        }
+
+        .animate-scale-up {
+          animation: scaleIn 0.5s ease-out forwards;
+        }
+
+        .animate-pulse-slow {
+          animation: pulseSlow 4s ease-in-out infinite;
+        }
+
+        .animation-delay-200 {
+          animation-delay: 0.2s;
+        }
+
+        .animation-delay-400 {
+          animation-delay: 0.4s;
+        }
+
+        .animation-delay-600 {
+          animation-delay: 0.6s;
+        }
+
+        .delay-1000 {
+          animation-delay: 1s;
+        }
+      `}</style>
+    </>
+  );
+};
+
+export default InquiryForm;

@@ -302,14 +302,6 @@ const Header = () => {
               )}
             </Link>
 
-            <Link to="/cart" className="relative group" aria-label="Cart">
-              <ShoppingBag className="w-5 h-5 text-primary group-hover:text-accent transition-colors" />
-              {cartCount > 0 && (
-                <span className="absolute -top-2 -right-2 bg-accent text-primary text-xs rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center font-medium">
-                  {cartCount > 99 ? "99+" : cartCount}
-                </span>
-              )}
-            </Link>
 
             <Link to="/account" className="group" aria-label="Account">
               <User className="w-5 h-5 text-primary group-hover:text-accent transition-colors" />

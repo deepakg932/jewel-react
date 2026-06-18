@@ -1,82 +1,79 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import ProductCard from '../product/ProductCard';
 import QuickViewModal from '../modals/QuickViewModal';
-import InquiryModal from '../modals/InquiryModal';
-import { useScrollAnimation } from '../../hooks/useScrollAnimation';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { apiService } from '../../services/api';
 
 const NewArrivals = () => {
-  const newArrivalsRef = useScrollAnimation();
-  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [quickViewProduct, setQuickViewProduct] = useState(null);
 
-  const newArrivals = [
-    {
-      id: 5,
-      name: "Golden Harmony",
-      subtitle: "GOLD BANGLES",
-      description: "Set of 3 elegant gold bangles with intricate filigree work.",
-      image: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600&h=600&fit=crop",
-      badge: "New",
-      rating: 4.7,
-      reviewCount: 67,
-      price: 1899,
-      originalPrice: 2499,
-      discount: 24,
-    },
-    {
-      id: 6,
-      name: "Ruby Radiance",
-      subtitle: "RUBY PENDANT",
-      description: "Heart-shaped ruby pendant surrounded by diamond halo.",
-      image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&h=600&fit=crop",
-      badge: "New",
-      rating: 4.9,
-      reviewCount: 89,
-      price: 2799,
-      originalPrice: 3599,
-      discount: 22,
-    },
-    {
-      id: 7,
-      name: "Opal Dream",
-      subtitle: "OPAL EARRINGS",
-      description: "Australian opal earrings with diamond accents.",
-      image: "https://images.unsplash.com/photo-1627225924765-552d49b47b78?w=600&h=600&fit=crop",
-      badge: "Just In",
-      rating: 4.8,
-      reviewCount: 45,
-      price: 1599,
-      originalPrice: 2199,
-      discount: 27,
-    },
-    {
-      id: 8,
-      name: "Tanzanite Dream",
-      subtitle: "TANZANITE RING",
-      description: "Rare tanzanite center stone with diamond accents.",
-      image: "https://images.unsplash.com/photo-1603561591411-07134e71a2a9?w=600&h=600&fit=crop",
-      badge: "Limited",
-      rating: 4.9,
-      reviewCount: 34,
-      price: 3899,
-      originalPrice: 4999,
-      discount: 22,
-    },
-  ];
+  useEffect(() => {
+    const fetchLatest = async () => {
+      try {
+        const data = await apiService.getLatestProducts(1, 4); // only 4 for home
+        if (data && data.products) {
+          setProducts(data.products);
+        }
+        setLoading(false);
+      } catch (error) {
+        console.error('Error fetching latest products:', error);
+        setLoading(false);
+      }
+    };
+    fetchLatest();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="mb-16">
+        <div className="text-center mb-8">
+          <div className="h-8 bg-gray-200 rounded w-48 mx-auto animate-pulse"></div>
+          <div className="h-4 bg-gray-200 rounded w-64 mx-auto mt-2 animate-pulse"></div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="bg-white rounded-2xl overflow-hidden shadow-lg">
+              <div className="aspect-square bg-gray-200 animate-pulse"></div>
+              <div className="p-4 space-y-2">
+                <div className="h-6 bg-gray-200 rounded animate-pulse"></div>
+                <div className="h-4 bg-gray-200 rounded w-2/3 animate-pulse"></div>
+                <div className="h-8 bg-gray-200 rounded animate-pulse"></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (products.length === 0) return null;
 
   return (
-    <div ref={newArrivalsRef} className="scroll-animate stagger-2 mb-16">
-      <div className="text-center mb-8">
-        <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-primary mb-3">New Arrivals</h2>
-        <p className="text-muted-foreground text-sm sm:text-base">Discover our latest creations</p>
+    <div className="mb-16">
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-primary">New Arrivals</h2>
+          <p className="text-muted-foreground text-sm sm:text-base">Discover our latest creations</p>
+        </div>
+        <Link to="/latest" className="inline-flex items-center gap-2 text-accent hover:text-primary transition-colors group">
+          <span className="text-sm font-medium">View All</span>
+          <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+        </Link>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {newArrivals.map((product) => (
-          <ProductCard key={product.id} product={product} onView={(p) => setQuickViewProduct(p)} onEnquire={(p) => setSelectedProduct(p)} />
+        {products.map((product) => (
+          <ProductCard
+            key={product.id}
+            product={product}
+            onView={setQuickViewProduct}
+            fromLatest={true}
+          />
         ))}
       </div>
-      <QuickViewModal product={quickViewProduct} onClose={() => setQuickViewProduct(null)} onEnquire={setSelectedProduct} />
-      <InquiryModal product={selectedProduct} onClose={() => setSelectedProduct(null)} />
+      <QuickViewModal product={quickViewProduct} onClose={() => setQuickViewProduct(null)} />
     </div>
   );
 };

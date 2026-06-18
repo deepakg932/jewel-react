@@ -1,10 +1,12 @@
 // src/components/product/ProductCard.jsx
 import React, { useState } from "react";
 import { Eye, Send, Star, Heart, TrendingUp } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom"; // Add useNavigate
+import imagePls from "../../assest/ChatGPT Image Jun 18, 2026, 11_13_51 AM.png"
 
 const ProductCard = ({ product, onView, onEnquire, fromTrending = false }) => {
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const navigate = useNavigate(); // For navigation
 
   console.log("ProductCard product:", product);
 
@@ -45,10 +47,15 @@ const ProductCard = ({ product, onView, onEnquire, fromTrending = false }) => {
       }
       return `https://jewelerybillingsoftware.com/storage/${product.imageUrl}`;
     }
-    return "https://via.placeholder.com/600x600?text=No+Image";
+    return imagePls
   };
 
   const imageUrl = getImageUrl();
+
+  // Handle Enquire click - navigate to enquiry page with product data
+  const handleEnquire = () => {
+    navigate('/enquiry', { state: { product } });
+  };
 
   return (
     <div className="group bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2">
@@ -64,8 +71,8 @@ const ProductCard = ({ product, onView, onEnquire, fromTrending = false }) => {
               className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
               loading="lazy"
               onError={(e) => {
-                console.error("Image failed to load:", imageUrl);
-                e.target.src = "https://via.placeholder.com/600x600?text=No+Image";
+                console.error("Image failed to load:", e);
+               
               }}
             />
           </div>
@@ -168,7 +175,7 @@ const ProductCard = ({ product, onView, onEnquire, fromTrending = false }) => {
             <Eye className="w-3 h-3" /> Quick View
           </button>
           <button
-            onClick={() => onEnquire(product)}
+            onClick={handleEnquire}  // Navigate to enquiry page
             className="flex-1 inline-flex items-center justify-center gap-1 bg-primary text-white px-3 py-2 rounded-full text-sm font-semibold hover:bg-primary/90 transition-all duration-300"
           >
             <Send className="w-3 h-3" /> Enquire

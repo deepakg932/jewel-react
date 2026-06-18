@@ -91,20 +91,7 @@ const TrendingProducts = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {products.map((product) => (
           <div key={product.id} className="relative">
-            {/* Trending Badge */}
-            <div className="absolute top-3 left-3 z-10">
-              <div className="flex items-center gap-1 bg-gradient-to-r from-orange-500 to-red-500 text-white px-3 py-1 rounded-full text-xs font-semibold shadow-lg">
-                <TrendingUp className="w-3 h-3" />
-                Trending
-              </div>
-            </div>
-            {product.rank && (
-              <div className="absolute top-3 right-3 z-10">
-                <div className="bg-black/70 text-white px-2 py-1 rounded-full text-xs font-bold">
-                  #{product.rank}
-                </div>
-              </div>
-            )}
+           
             <ProductCard 
               product={product} 
               onView={(p) => {
